@@ -7,7 +7,7 @@ from gpucost.cli import main
 import os
 import tempfile
 
-from gpucost.core import GPU_PRICES, Replica, fleet_utilization, monthly_bill, parse_hourly, parse_utilization, what_if
+from gpucost.core import GPU_PRICES, Replica, fleet_utilization, monthly_bill, parse_hourly, parse_utilization
 
 EXAMPLE = os.path.join(os.path.dirname(__file__), "..", "examples", "average-day.csv")
 
@@ -27,7 +27,7 @@ class CostTests(unittest.TestCase):
                 cost = Replica(4.50, 2, tps, util).cost_per_million()
                 self.assertAlmostEqual(cost, expected, places=2)
 
-    def test_price_lever_from_issue1(self):
+    def test_cheaper_price_from_issue1(self):
         self.assertAlmostEqual(Replica(2.50, 2, 1800, 0.40).cost_per_million(), 1.93, places=2)
 
     def test_parse_utilization(self):
@@ -45,19 +45,6 @@ class CostTests(unittest.TestCase):
             Replica(4.5, 1, 1000, 1.5)
         with self.assertRaises(ValueError):
             Replica(-1, 1, 1000, 0.5)
-
-    def test_what_if_issue1(self):
-        # Issue 1: from the 40% row, utilization to 80% beats price to $2.50
-        rows = what_if(Replica(4.5, 2, 1800, 0.4), price=2.50, utilization=0.8)
-        self.assertEqual([r[0] for r in rows], ["utilization", "price"])
-        self.assertAlmostEqual(rows[0][1], 1.74, places=2)
-        self.assertAlmostEqual(rows[1][1], 1.93, places=2)
-
-    def test_what_if_only_given_levers(self):
-        self.assertEqual(what_if(Replica(4.5, 2, 1800, 0.4)), [])
-        rows = what_if(Replica(4.5, 2, 1800, 0.4), tps=3600)
-        self.assertEqual(rows[0][0], "throughput")
-        self.assertAlmostEqual(rows[0][2], 50.0)
 
     def test_monthly_bill(self):
         r = Replica(4.50, 2, 1800, 0.8)
@@ -115,12 +102,6 @@ class CliTests(unittest.TestCase):
         code, out = self.run_cli("--price", "4.5", "--gpus", "2", "--tps", "1800", "--util", "80%")
         self.assertEqual(code, 0)
         self.assertIn("$1.74", out)
-
-    def test_text_output_ranks_levers(self):
-        code, out = self.run_cli("--price", "4.5", "--gpus", "2", "--tps", "1800", "--util", "40%",
-                                 "--target-price", "2.5")
-        self.assertEqual(code, 0)
-        self.assertLess(out.index("utilization ->"), out.index("price ->"))
 
     def test_json_output(self):
         code, out = self.run_cli("--price", "4.5", "--gpus", "2", "--tps", "1800",

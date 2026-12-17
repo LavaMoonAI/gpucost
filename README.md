@@ -1,19 +1,14 @@
 # gpucost
 
-What does one million output tokens cost on your own GPUs, how busy is your fleet really, and which lever should you pull first?
+What does one million output tokens cost on your own GPUs, and how busy is your fleet really?
 
 `gpucost` answers that in your terminal. It is the math behind the [LavaMoon](https://lavamoonai.com) newsletter, with no dependencies.
 
 ```
-$ gpucost --price 4.50 --gpus 2 --tps 1800 --util 40% --target-price 2.50 --target-tps 2400
+$ gpucost --price 4.50 --gpus 2 --tps 1800 --util 40%
 Cost per 1M output tokens: $3.47
   replica: 2 GPU x $4.50/hr = $9.00/hr
   useful output: 2,592,000 tokens/hr (1,800 tok/s at 40% utilization)
-
-What if you pull one lever (biggest saving first):
-  utilization -> 80%           $1.74  saves 50.0%
-  price -> $2.50/hr            $1.93  saves 44.4%
-  throughput -> 2,400 tok/s    $2.60  saves 25.0%
 
 Any API priced above $3.47 per 1M output tokens costs more than this setup.
 ```
@@ -52,9 +47,6 @@ Or run it without installing: `python -m gpucost --price 4.50 --gpus 2 --tps 180
 | `--gpus` | GPUs per replica, default 1 |
 | `--tps` | output tokens/sec one replica sustains at your latency target (required). Use a measured number, not the peak benchmark. |
 | `--util` | average utilization over a week, as `60%` or `0.6`. Default 100%. |
-| `--target-util` | utilization you think you can reach, default 80% |
-| `--target-price` | a GPU-hour price you could get, such as a committed or spot rate |
-| `--target-tps` | throughput you could reach, for example after FP8 or a faster serving stack |
 | `--monthly-tokens` | output tokens per month, to estimate the monthly bill |
 | `--hourly FILE` | hourly traffic, one line per hour (`-` reads stdin). Switches to the utilization report. |
 | `--paid`, `--serving` | replicas paid for and serving traffic, when `--hourly` lines hold only tokens/sec |
@@ -91,7 +83,7 @@ The tests reproduce the worked examples in LavaMoon #1 (cost per token) and #2 (
 
 ## Want more?
 
-- [GPU Inference Cost & Utilization Calculator](https://lavamoonai.com/tools/inference-cost-calculator.html): the full Excel model, with fleet sizing for your peak, what autoscaling and batch fill save per year, MFU and MBU, and worked H100 vs A100 scenarios.
+- [GPU Inference Cost & Utilization Calculator](https://lavamoonai.com/tools/inference-cost-calculator.html): the full Excel model, with which lever to pull first priced and ranked, fleet sizing for your peak, what autoscaling and batch fill save per year, MFU and MBU, and worked H100 vs A100 scenarios.
 - [LLM Training & Fine-Tuning Cost Planner](https://lavamoonai.com/tools/training-cost-planner.html): GPU-hours, days, memory fit and cost for pretraining, full SFT, LoRA and QLoRA.
 - [LavaMoon newsletter](https://lavamoon.substack.com): one issue a week on the engineering and economics of AI systems. Subscribers get 30% off the tools.
 

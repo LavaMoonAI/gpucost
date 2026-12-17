@@ -8,7 +8,7 @@ import sys
 
 from . import __version__
 from .core import (GPU_PRICES, Replica, breakeven_api_price, fleet_utilization, monthly_bill, parse_hourly,
-                   parse_utilization, what_if)
+                   parse_utilization)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,12 +29,6 @@ def build_parser() -> argparse.ArgumentParser:
                    help="average utilization, e.g. 60%% or 0.6 (default 100%%)")
     p.add_argument("--monthly-tokens", type=float, default=None,
                    help="output tokens per month, to estimate the monthly bill")
-    p.add_argument("--target-util", type=str, default="80%",
-                   help="utilization you think you can reach (default 80%%)")
-    p.add_argument("--target-price", type=float, default=None,
-                   help="USD per GPU-hour you could get, e.g. a committed or spot rate")
-    p.add_argument("--target-tps", type=float, default=None,
-                   help="tokens/sec you could reach, e.g. after FP8 or a faster serving stack")
     p.add_argument("--hourly", type=str, default=None, metavar="FILE",
                    help="hourly traffic, one line per hour ('-' reads stdin): average output tokens/s, "
                         "or 'tokens_per_sec,paid,serving'. Prints allocation, serving and fleet utilization")
@@ -62,15 +56,6 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     cost = replica.cost_per_million()
-    try:
-        target_util = parse_utilization(args.target_util)
-        if not 0 < target_util <= 1:
-            raise ValueError("target utilization must be between 0 and 1")
-    except ValueError as err:
-        print(f"gpucost: {err}", file=sys.stderr)
-        return 2
-    levers = what_if(replica, price=args.target_price, tps=args.target_tps,
-                     utilization=target_util if target_util > replica.utilization else None)
     bill = monthly_bill(replica, args.monthly_tokens) if args.monthly_tokens else None
 
     if args.json:
@@ -78,8 +63,6 @@ def main(argv: list[str] | None = None) -> int:
             "cost_per_1m_output_tokens": round(cost, 4),
             "replica_cost_per_hour": round(replica.cost_per_hour, 4),
             "useful_tokens_per_hour": round(replica.useful_tokens_per_hour),
-            "what_if": [{"lever": n, "new_cost": round(c, 4), "saving_pct": round(s, 2)}
-                             for n, c, s in levers],
             "breakeven_api_price_per_1m": round(breakeven_api_price(replica), 4),
         }
         if bill is not None:
@@ -93,13 +76,6 @@ def main(argv: list[str] | None = None) -> int:
           f"({replica.tokens_per_sec:,.0f} tok/s at {replica.utilization:.0%} utilization)")
     if bill is not None:
         print(f"Monthly bill for {args.monthly_tokens:,.0f} tokens: ${bill:,.0f}")
-    if levers:
-        print("\nWhat if you pull one lever (biggest saving first):")
-        labels = {"price": f"price -> ${args.target_price:,.2f}/hr" if args.target_price else "",
-                  "throughput": f"throughput -> {args.target_tps:,.0f} tok/s" if args.target_tps else "",
-                  "utilization": f"utilization -> {target_util:.0%}"}
-        for name, new, saving in levers:
-            print(f"  {labels[name]:<28} ${new:,.2f}  saves {saving:4.1f}%")
     print(f"\nAny API priced above ${breakeven_api_price(replica):,.2f} per 1M output tokens costs more than this setup.")
     return 0
 

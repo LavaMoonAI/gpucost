@@ -60,30 +60,6 @@ def parse_utilization(text: str) -> float:
     return value
 
 
-def what_if(replica: Replica, price: float | None = None, tps: float | None = None,
-            utilization: float | None = None) -> list[tuple[str, float, float]]:
-    """Move each lever to a target you name and return (lever, new cost, saving %).
-
-    Only levers with a target are included. Sorted from the biggest saving to the smallest,
-    so the first row is the lever worth pulling first.
-    """
-    base = replica.cost_per_million()
-    options = {}
-    if price is not None:
-        options["price"] = Replica(price, replica.gpus, replica.tokens_per_sec, replica.utilization)
-    if tps is not None:
-        options["throughput"] = Replica(replica.price_per_gpu_hour, replica.gpus, tps, replica.utilization)
-    if utilization is not None:
-        options["utilization"] = Replica(replica.price_per_gpu_hour, replica.gpus,
-                                         replica.tokens_per_sec, utilization)
-    rows = []
-    for name, r in options.items():
-        new = r.cost_per_million()
-        rows.append((name, new, (base - new) / base * 100))
-    rows.sort(key=lambda row: row[2], reverse=True)
-    return rows
-
-
 def monthly_bill(replica: Replica, tokens_per_month: float) -> float:
     """USD per month to serve `tokens_per_month` output tokens at this replica's cost per token."""
     return replica.cost_per_million() * tokens_per_month / MILLION
