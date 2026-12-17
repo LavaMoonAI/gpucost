@@ -85,7 +85,7 @@ The tests reproduce the worked examples in LavaMoon #1 (cost per token) and #2 (
 
 - [GPU Inference Cost & Utilization Calculator](https://lavamoonai.com/tools/inference-cost-calculator.html): the full Excel model, with which lever to pull first priced and ranked, fleet sizing for your peak, what autoscaling and batch fill save per year, MFU and MBU, and worked H100 vs A100 scenarios.
 - [LLM Training & Fine-Tuning Cost Planner](https://lavamoonai.com/tools/training-cost-planner.html): GPU-hours, days, memory fit and cost for pretraining, full SFT, LoRA and QLoRA.
-- [LavaMoon newsletter](https://lavamoon.substack.com): one issue a week on the engineering and economics of AI systems. Subscribers get 30% off the tools.
+- [LavaMoon newsletter](https://lavamoon.substack.com): LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them. Subscribers get 30% off the tools.
 
 Issues and pull requests are welcome.
 
