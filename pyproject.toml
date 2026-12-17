@@ -7,7 +7,7 @@ name = "gpucost"
 version = "0.2.0"
 description = "Cost per 1M output tokens and real fleet utilization for models you serve on your own GPUs."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "LavaMoon"}]
 keywords = ["llm", "inference", "gpu", "cost", "utilization", "h100", "serving"]

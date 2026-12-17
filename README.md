@@ -28,7 +28,7 @@ Prefer a web page? The same math runs in your browser at [lavamoonai.com](https:
 
 ## Install
 
-Python 3.9 or newer, no dependencies.
+Python 3.10 or newer, no dependencies.
 
 ```
 git clone https://github.com/LavaMoonAI/gpucost.git
